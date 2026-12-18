@@ -33,6 +33,34 @@ jobs:
           rootProject.name = "MazayaApp"
           include ':app'
           EOF
+                    python3 - << 'PY2'
+          import pathlib,re
+          m=pathlib.Path('app/src/main/AndroidManifest.xml').read_text()
+          pkg=re.search(r'package="([^"]+)"',m)
+          pkg=pkg.group(1) if pkg else 'com.mazaya.app'
+          pathlib.Path('build.gradle').write_text("plugins { id 'com.android.application' version '8.5.2' apply false }\n")
+          pathlib.Path('app/build.gradle').write_text(f"""
+          plugins {{ id 'com.android.application' }}
+          android {{
+              namespace '{pkg}'
+              compileSdk 34
+              defaultConfig {{
+                  applicationId '{pkg}'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }}
+              buildTypes {{ release {{ minifyEnabled false }} }}
+              compileOptions {{ sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }}
+          }}
+          dependencies {{
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'com.google.android.material:material:1.12.0'
+          }}
+          """)
+          print(pkg)
+          PY2
           gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
