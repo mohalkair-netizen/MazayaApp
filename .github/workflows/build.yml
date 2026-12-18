@@ -1,0 +1,37 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unzip and build
+        run: |
+          mkdir -p app
+          unzip -o Mazaya-GitHub-Ready.zip -d app
+          find app -maxdepth 3 -type f | head -50
+          GRADLEW=$(find app -name gradlew | head -1)
+          if [ -z "$GRADLEW" ]; then
+            PKG=$(find app -name package.json | head -1)
+            cd "$(dirname "$PKG")"
+            npm install
+            npx cap add android || true
+            npx cap sync android || true
+            GRADLEW=$(find . -name gradlew | head -1)
+          fi
+          cd "$(dirname "$GRADLEW")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mazaya-APK
+          path: app/**/*.apk
