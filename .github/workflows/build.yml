@@ -61,8 +61,8 @@ jobs:
           """)
           print(pkg)
           PY2
-          sed -i 's#android:theme="[^"]*"#android:theme="@android:style/Theme.Material.Light.NoActionBar"#' $(find project -name AndroidManifest.xml)
-          sed -i 's/AppCompatActivity/Activity/g; s/import androidx.appcompat.app.Activity;/import android.app.Activity;/' $(find project -name 'MainActivity.*')
+          sed -i 's#android:theme="[^"]*"#android:theme="@android:style/Theme.Material.Light.NoActionBar"#' $(find . -name AndroidManifest.xml)
+          sed -i 's/AppCompatActivity/Activity/g; s/import androidx.appcompat.app.Activity;/import android.app.Activity;/' $(find . -name 'MainActivity.*')
           gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
